@@ -1,0 +1,264 @@
+:root {
+  --bg: #f2f6fb;
+  --panel: #ffffff;
+  --text: #1f2937;
+  --muted: #5b6475;
+  --primary: #0f766e;
+  --primary-strong: #115e59;
+  --accent: #0ea5e9;
+  --border: #d7e2ef;
+  --ok: #15803d;
+  --bad: #be123c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 8% 10%, #dff2ff 0, rgba(223, 242, 255, 0) 35%),
+    radial-gradient(circle at 90% 85%, #e6fff5 0, rgba(230, 255, 245, 0) 38%),
+    var(--bg);
+}
+
+.app {
+  width: min(980px, 92vw);
+  margin: 32px auto;
+}
+
+.app.hidden {
+  display: none;
+}
+
+.intro-screen {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 24px;
+}
+
+.intro-title {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  color: var(--primary-strong);
+  letter-spacing: 0.03em;
+}
+
+.intro-btn {
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  color: #ffffff;
+  border-color: transparent;
+  padding: 12px 18px;
+}
+
+.intro-btn:hover {
+  filter: brightness(1.04);
+}
+
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  color: var(--primary-strong);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.chip {
+  border: 1px solid #bee7e3;
+  background: #f0fdfa;
+  color: #0f766e;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: #eff6ff;
+}
+
+.fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width 0.35s ease;
+}
+
+.level-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 700;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.btn.secondary {
+  border-color: var(--border);
+  background: #f8fafc;
+  color: #334155;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#statusText {
+  color: var(--muted);
+  font-weight: 600;
+  text-align: right;
+}
+
+.question-list {
+  display: grid;
+  gap: 12px;
+}
+
+.question-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.06);
+}
+
+.question-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.q-number {
+  color: var(--primary-strong);
+  font-weight: 700;
+}
+
+.q-status {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.q-status.ok {
+  color: var(--ok);
+}
+
+.q-status.bad {
+  color: var(--bad);
+}
+
+.question-card h3 {
+  margin: 0 0 12px;
+  font-size: 1.06rem;
+  line-height: 1.4;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.option-btn {
+  text-align: left;
+  border: 1px solid #c7d5e6;
+  background: #f9fbff;
+  color: #1e293b;
+  border-radius: 10px;
+  padding: 10px 11px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.option-btn:hover {
+  background: #eff6ff;
+  transform: translateY(-1px);
+}
+
+.option-btn.wrong {
+  border-color: #fecdd3;
+  background: #fff1f2;
+}
+
+.complete {
+  border: 1px dashed #9fb7d4;
+  border-radius: 14px;
+  padding: 16px;
+  background: #f8fbff;
+  color: #475569;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    flex-direction: column;
+  }
+
+  .chips {
+    justify-content: flex-start;
+  }
+
+  .level-nav {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  #statusText {
+    text-align: left;
+  }
+
+  .options {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kittu Code Kingdom</title>
+  <style>
+    :root {
+      --bg-a: #64a6ff;
+      --bg-b: #8473ff;
+      --bg-c: #66d7df;
+      --text: #f7faff;
+      --card: rgba(9, 14, 39, 0.48);
+      --border: rgba(255, 255, 255, 0.28);
+      --option: rgba(255, 255, 255, 0.14);
+      --option-hover: rgba(255, 255, 255, 0.24);
+      --correct: #22c56e;
+      --wrong: #ff6578;
+    }
+
+    body.night {
+      --bg-a: #0d1b39;
+      --bg-b: #1f2b63;
+      --bg-c: #17223f;
+      --text: #eaf1ff;
+      --card: rgba(7, 11, 29, 0.65);
+      --border: rgba(176, 196, 255, 0.32);
+      --option: rgba(169, 188, 255, 0.12);
+      --option-hover: rgba(169, 188, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.24), transparent 35%),
+        radial-gradient(circle at 83% 80%, rgba(255, 255, 255, 0.2), transparent 38%),
+        linear-gradient(135deg, var(--bg-a), var(--bg-b), var(--bg-c));
+      background-size: 140% 140%;
+      animation: bgMove 12s ease-in-out infinite;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .screen {
+      width: min(760px, 100%);
+    }
+
+    .theme-wrap {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--option);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--option-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(8, 17, 45, 0.3);
+    }
+
+    .theme-icon {
+      width: 22px;
+      height: 22px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 16px 36px rgba(6, 10, 30, 0.34);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.65s ease both;
+    }
+
+    .title {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(2rem, 7vw, 4rem);
+      text-shadow:
+        0 0 12px rgba(255, 255, 255, 0.58),
+        0 0 26px rgba(170, 196, 255, 0.8);
+      animation: titlePulse 2.2s ease-in-out infinite;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin: 12px 0 0;
+      opacity: 0.92;
+    }
+
+    .btn-row {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--option);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--option-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(8, 17, 45, 0.3);
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .quiz-controls {
+      margin: 0 0 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .question {
+      margin: 0 0 14px;
+      font-size: clamp(1.1rem, 2.7vw, 1.35rem);
+      line-height: 1.45;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 110, 0.24);
+      border-color: rgba(34, 197, 110, 0.95);
+    }
+
+    .option-btn.wrong {
+      background: rgba(255, 101, 120, 0.24);
+      border-color: rgba(255, 101, 120, 0.95);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .result {
+      text-align: center;
+    }
+
+    .result h2 {
+      margin: 0;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+    }
+
+    .result p {
+      margin: 10px 0;
+    }
+
+    .rewards-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .reward-item {
+      border: 1px solid var(--border);
+      background: var(--option);
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .percentage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .percentage-value {
+      min-width: 130px;
+      display: inline-flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #7ef4a8, #5cc6ff);
+      transition: width 0.3s ease;
+    }
+
+    .rewards-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        padding: 18px;
+      }
+
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      .rewards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes titlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @keyframes bgMove {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="theme-wrap">
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle day night mode">
+      <span class="theme-icon" id="themeIcon" aria-hidden="true"></span>
+      <span id="themeText">Day</span>
+    </button>
+  </div>
+
+  <section class="screen" id="introScreen">
+    <div class="card">
+      <h1 class="title">Kittu Code Kingdom</h1>
+      <p class="subtitle">Start karo aur apna concept strong banao.</p>
+      <div class="btn-row">
+        <button id="startBtn" type="button">Start Quiz</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen hidden" id="categoryScreen">
+    <div class="card">
+      <h2 class="title" style="font-size: clamp(1.6rem, 5vw, 2.5rem);">Choose Quiz Topic</h2>
+      <p class="subtitle">Apna topic choose karo: HTML, CSS, JavaScript ya Tags.</p>
+      <div class="btn-row">
+        <button class="topic-btn" data-topic="html" type="button">HTML Quiz</button>
+        <button class="topic-btn" data-topic="css" type="button">CSS Quiz</button>
+        <button class="topic-btn" data-topic="js" type="button">JavaScript Quiz</button>
+        <button class="topic-btn" data-topic="tags" type="button">Tags Quiz</button>
+        <button id="rewardsBtn" type="button">Rewards & Levels</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen hidden" id="quizScreen">
+    <div class="card">
+      <div class="quiz-top">
+        <span id="topicText">Topic: HTML</span>
+        <span id="questionCount">Question 1 / 5</span>
+        <span id="scoreText">Score: 0</span>
+      </div>
+      <div class="quiz-controls">
+        <button id="backBtn" type="button">Back</button>
+        <button id="restartMidBtn" type="button">Restart</button>
+      </div>
+      <h3 class="question" id="questionText"></h3>
+      <div class="options" id="optionsWrap"></div>
+    </div>
+  </section>
+
+  <section class="screen hidden" id="resultScreen">
+    <div class="card result">
+      <h2>Quiz Complete</h2>
+      <p id="finalScore"></p>
+      <p id="motivationText"></p>
+      <div class="btn-row">
+        <button id="restartBtn" type="button">Restart Quiz</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen hidden" id="rewardsScreen">
+    <div class="card">
+      <h2 class="title" style="font-size: clamp(1.5rem, 4.7vw, 2.2rem);">Rewards & Levels</h2>
+      <div class="rewards-grid">
+        <div class="reward-item">Total Score: <span id="totalScoreValue">0</span></div>
+        <div class="reward-item">Total Points: <span id="totalPointsValue">0</span></div>
+        <div class="reward-item">Current Level: <span id="currentLevelValue">1</span></div>
+        <div class="reward-item">Badges Earned: <span id="badgesValue">None</span></div>
+        <div class="reward-item">Levels Remaining: <span id="remainingLevelsValue">1</span></div>
+        <div class="reward-item">Next Badge Progress: <span id="nextBadgeText">0/5</span></div>
+        <div class="reward-item percentage-item">
+          <span>Percentage:</span>
+          <span id="percentageValue" class="percentage-value">
+            <span id="earnedPercentageValue">0.00%</span>
+            <span>/</span>
+            <span>100%</span>
+          </span>
+        </div>
+      </div>
+      <div class="progress-wrap" aria-label="Level progress">
+        <div class="progress-fill" id="levelProgressFill"></div>
+      </div>
+      <p class="subtitle" id="unlockMessage">You need 1 more level to unlock next badge.</p>
+      <div class="rewards-actions">
+        <button id="rewardsBackBtn" type="button">Back to Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const REWARDS_KEY = "kittu_rewards_v1";
+    const POINTS_PER_CORRECT = 10;
+    const ANSWERS_PER_LEVEL = 5;
+    const PERCENTAGE_BASE = 15;
+    const quizSets = {
+      html: {
+        title: "HTML",
+        questions: [
+          {
+            question: "What does HTML define on a webpage?",
+            options: ["Structure", "Database", "Server", "Compiler"],
+            answer: 0
+          },
+          {
+            question: "Which tag creates a paragraph?",
+            options: ["<p>", "<h1>", "<div>", "<span>"],
+            answer: 0
+          },
+          {
+            question: "Which tag is used for links?",
+            options: ["<link>", "<a>", "<url>", "<href>"],
+            answer: 1
+          },
+          {
+            question: "Which part contains visible webpage content?",
+            options: ["<head>", "<meta>", "<body>", "<title>"],
+            answer: 2
+          },
+          {
+            question: "Which attribute adds alternate text to images?",
+            options: ["src", "name", "alt", "value"],
+            answer: 2
+          }
+        ]
+      },
+      css: {
+        title: "CSS",
+        questions: [
+          {
+            question: "What is CSS used for?",
+            options: ["Page styling", "Database design", "Server logic", "File compression"],
+            answer: 0
+          },
+          {
+            question: "Which property changes text color?",
+            options: ["font-style", "text-color", "color", "font-color"],
+            answer: 2
+          },
+          {
+            question: "Which selector targets an id?",
+            options: [".box", "#box", "*box", "box()"],
+            answer: 1
+          },
+          {
+            question: "Which property controls outside spacing?",
+            options: ["padding", "margin", "border", "gap-inside"],
+            answer: 1
+          },
+          {
+            question: "Which property rounds corners?",
+            options: ["corner-style", "round", "border-radius", "radius-box"],
+            answer: 2
+          }
+        ]
+      },
+      js: {
+        title: "JavaScript",
+        questions: [
+          {
+            question: "JavaScript is mainly used to add what?",
+            options: ["Tables", "Interactivity", "Fonts", "Databases"],
+            answer: 1
+          },
+          {
+            question: "Which keyword creates a changeable variable?",
+            options: ["const", "let", "static", "fixed"],
+            answer: 1
+          },
+          {
+            question: "Which method prints in browser console?",
+            options: ["console.log()", "print()", "write.log()", "alert.log()"],
+            answer: 0
+          },
+          {
+            question: "Which operator is strict equality?",
+            options: ["=", "==", "===", "!="],
+            answer: 2
+          },
+          {
+            question: "Which event runs when button is pressed?",
+            options: ["load", "scroll", "click", "change"],
+            answer: 2
+          }
+        ]
+      },
+      tags: {
+        title: "Tags",
+        questions: [
+          {
+            question: "Which tag is used to create a table row?",
+            options: ["<td>", "<tr>", "<th>", "<table-row>"],
+            answer: 1
+          },
+          {
+            question: "Which tag groups navigation links?",
+            options: ["<menu>", "<links>", "<nav>", "<navigate>"],
+            answer: 2
+          },
+          {
+            question: "Which tag is used for a numbered list?",
+            options: ["<ul>", "<list>", "<ol>", "<li>"],
+            answer: 2
+          },
+          {
+            question: "Which tag embeds JavaScript in HTML?",
+            options: ["<javascript>", "<script>", "<js>", "<code>"],
+            answer: 1
+          },
+          {
+            question: "Which semantic tag is used for page footer?",
+            options: ["<bottom>", "<section>", "<footer>", "<end>"],
+            answer: 2
+          }
+        ]
+      }
+    };
+
+    const introScreen = document.getElementById("introScreen");
+    const categoryScreen = document.getElementById("categoryScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const rewardsScreen = document.getElementById("rewardsScreen");
+    const themeBtn = document.getElementById("themeBtn");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeText = document.getElementById("themeText");
+
+    const startBtn = document.getElementById("startBtn");
+    const topicButtons = document.querySelectorAll(".topic-btn");
+    const rewardsBtn = document.getElementById("rewardsBtn");
+
+    const topicText = document.getElementById("topicText");
+    const questionCount = document.getElementById("questionCount");
+    const scoreText = document.getElementById("scoreText");
+    const questionText = document.getElementById("questionText");
+    const optionsWrap = document.getElementById("optionsWrap");
+    const backBtn = document.getElementById("backBtn");
+    const restartMidBtn = document.getElementById("restartMidBtn");
+
+    const finalScore = document.getElementById("finalScore");
+    const motivationText = document.getElementById("motivationText");
+    const restartBtn = document.getElementById("restartBtn");
+    const rewardsBackBtn = document.getElementById("rewardsBackBtn");
+    const totalScoreValue = document.getElementById("totalScoreValue");
+    const totalPointsValue = document.getElementById("totalPointsValue");
+    const currentLevelValue = document.getElementById("currentLevelValue");
+    const badgesValue = document.getElementById("badgesValue");
+    const remainingLevelsValue = document.getElementById("remainingLevelsValue");
+    const nextBadgeText = document.getElementById("nextBadgeText");
+    const percentageValue = document.getElementById("percentageValue");
+    const earnedPercentageValue = document.getElementById("earnedPercentageValue");
+    const levelProgressFill = document.getElementById("levelProgressFill");
+    const unlockMessage = document.getElementById("unlockMessage");
+
+    let selectedTopic = "html";
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let isNight = false;
+    let userAnswers = [];
+    let isTransitioning = false;
+    const rewardsState = loadRewardsState();
+    const sunIconSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4.3" fill="#ffd35c"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke="#ffd35c" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    const moonIconSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.8 3.3c-4.3.5-7.7 4.2-7.7 8.6 0 4.7 3.8 8.5 8.5 8.5 2.1 0 4-.8 5.5-2.1-1 .2-2 .1-3-.2-4.1-1.1-6.5-5.3-5.4-9.4.5-1.9 1.7-3.4 3.3-4.4-.4-.9-.8-1-.8-1z" fill="#dce6ff"/></svg>';
+
+    function updateThemeUI() {
+      if (isNight) {
+        document.body.classList.add("night");
+        themeIcon.innerHTML = moonIconSvg;
+        themeText.textContent = "Night";
+      } else {
+        document.body.classList.remove("night");
+        themeIcon.innerHTML = sunIconSvg;
+        themeText.textContent = "Day";
+      }
+      localStorage.setItem("kittu_theme", isNight ? "night" : "day");
+    }
+
+    function showScreen(screenToShow) {
+      introScreen.classList.add("hidden");
+      categoryScreen.classList.add("hidden");
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      rewardsScreen.classList.add("hidden");
+      screenToShow.classList.remove("hidden");
+    }
+
+    function loadRewardsState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(REWARDS_KEY) || "{}");
+        return {
+          totalScore: Number.isFinite(Number(raw.totalScore)) ? Math.max(0, Number(raw.totalScore)) : 0,
+          totalPoints: Number.isFinite(Number(raw.totalPoints)) ? Math.max(0, Number(raw.totalPoints)) : 0,
+          totalCorrectAnswers: Number.isFinite(Number(raw.totalCorrectAnswers)) ? Math.max(0, Number(raw.totalCorrectAnswers)) : 0
+        };
+      } catch {
+        return { totalScore: 0, totalPoints: 0, totalCorrectAnswers: 0 };
+      }
+    }
+
+    function saveRewardsState() {
+      localStorage.setItem(REWARDS_KEY, JSON.stringify(rewardsState));
+    }
+
+    function recordQuizCompletion() {
+      rewardsState.totalScore += score;
+      rewardsState.totalPoints += score * POINTS_PER_CORRECT;
+      rewardsState.totalCorrectAnswers += score;
+      saveRewardsState();
+    }
+
+    function renderRewardsScreen() {
+      const levelUps = Math.floor(rewardsState.totalCorrectAnswers / ANSWERS_PER_LEVEL);
+      const currentLevel = levelUps + 1;
+      const answersIntoLevel = rewardsState.totalCorrectAnswers % ANSWERS_PER_LEVEL;
+      const progressPercent = Math.min(100, (rewardsState.totalCorrectAnswers / PERCENTAGE_BASE) * 100);
+      const stars = levelUps > 0 ? `Star x${levelUps}` : "None";
+
+      totalScoreValue.textContent = `${rewardsState.totalScore}`;
+      totalPointsValue.textContent = `${rewardsState.totalPoints}`;
+      currentLevelValue.textContent = `${currentLevel}`;
+      badgesValue.textContent = stars;
+      remainingLevelsValue.textContent = "1";
+      nextBadgeText.textContent = `${answersIntoLevel}/${ANSWERS_PER_LEVEL}`;
+      earnedPercentageValue.textContent = `${progressPercent.toFixed(2)}%`;
+      levelProgressFill.style.width = `${progressPercent}%`;
+      unlockMessage.textContent = "You need 1 more level to unlock next badge.";
+    }
+
+    function startSelectedQuiz(topic) {
+      selectedTopic = topic;
+      currentQuestionIndex = 0;
+      score = 0;
+      userAnswers = new Array(quizSets[selectedTopic].questions.length).fill(null);
+      isTransitioning = false;
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function updateScore() {
+      const quiz = quizSets[selectedTopic];
+      score = quiz.questions.reduce((total, item, index) => {
+        return total + (userAnswers[index] === item.answer ? 1 : 0);
+      }, 0);
+      scoreText.textContent = `Score: ${score}`;
+    }
+
+    function renderQuestion() {
+      const quiz = quizSets[selectedTopic];
+      const current = quiz.questions[currentQuestionIndex];
+      topicText.textContent = `Topic: ${quiz.title}`;
+      questionCount.textContent = `Question ${currentQuestionIndex + 1} / ${quiz.questions.length}`;
+      updateScore();
+      questionText.textContent = current.question;
+      optionsWrap.innerHTML = "";
+
+      current.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option-btn";
+        button.textContent = option;
+        button.addEventListener("click", () => handleAnswer(button, index));
+        optionsWrap.appendChild(button);
+      });
+
+      const previousAnswer = userAnswers[currentQuestionIndex];
+      if (previousAnswer !== null) {
+        const optionButtons = Array.from(document.querySelectorAll(".option-btn"));
+        optionButtons.forEach((btn, index) => {
+          if (index === current.answer) {
+            btn.classList.add("correct");
+          }
+        });
+        if (previousAnswer !== current.answer && optionButtons[previousAnswer]) {
+          optionButtons[previousAnswer].classList.add("wrong");
+        }
+      }
+    }
+
+    function handleAnswer(clickedButton, chosenIndex) {
+      if (isTransitioning) return;
+      const quiz = quizSets[selectedTopic];
+      const current = quiz.questions[currentQuestionIndex];
+      const optionButtons = Array.from(document.querySelectorAll(".option-btn"));
+      const isCorrect = chosenIndex === current.answer;
+      isTransitioning = true;
+
+      userAnswers[currentQuestionIndex] = chosenIndex;
+      updateScore();
+
+      optionButtons.forEach((btn) => {
+        btn.classList.remove("correct", "wrong");
+        btn.disabled = true;
+      });
+
+      if (optionButtons[current.answer]) {
+        optionButtons[current.answer].classList.add("correct");
+      }
+      if (!isCorrect) {
+        clickedButton.classList.add("wrong");
+      }
+
+      setTimeout(() => {
+        currentQuestionIndex += 1;
+        if (currentQuestionIndex < quiz.questions.length) {
+          renderQuestion();
+        } else {
+          showResult();
+        }
+        isTransitioning = false;
+      }, 700);
+    }
+
+    function showResult() {
+      const quiz = quizSets[selectedTopic];
+      recordQuizCompletion();
+      showScreen(resultScreen);
+      finalScore.textContent = `Your Total Score: ${score} / ${quiz.questions.length} (${quiz.title} Quiz)`;
+
+      if (score === quiz.questions.length) {
+        motivationText.textContent = "Excellent! Tumhara concept kaafi strong hai.";
+      } else if (score >= 3) {
+        motivationText.textContent = "Great progress! Thoda aur practice aur perfect ho jaoge.";
+      } else {
+        motivationText.textContent = "Good try! Concepts revise karke dubara khelo, strong ho jayega.";
+      }
+    }
+
+    startBtn.addEventListener("click", () => {
+      showScreen(categoryScreen);
+    });
+
+    topicButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        startSelectedQuiz(btn.dataset.topic);
+      });
+    });
+
+    restartBtn.addEventListener("click", () => {
+      showScreen(categoryScreen);
+    });
+
+    backBtn.addEventListener("click", () => {
+      if (isTransitioning) return;
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex -= 1;
+        renderQuestion();
+      }
+    });
+
+    restartMidBtn.addEventListener("click", () => {
+      currentQuestionIndex = 0;
+      score = 0;
+      userAnswers = [];
+      isTransitioning = false;
+      showScreen(categoryScreen);
+    });
+
+    rewardsBtn.addEventListener("click", () => {
+      renderRewardsScreen();
+      showScreen(rewardsScreen);
+    });
+
+    rewardsBackBtn.addEventListener("click", () => {
+      showScreen(categoryScreen);
+    });
+
+    themeBtn.addEventListener("click", () => {
+      isNight = !isNight;
+      updateThemeUI();
+    });
+
+    isNight = localStorage.getItem("kittu_theme") === "night";
+    updateThemeUI();
+  </script>
+</body>
+</html>
